@@ -804,9 +804,10 @@ def binary_seek_pos(f, st, ed, cmp_pattern, param_format_info,
                 st = res_pos
                 
         else:
-            # forward search does not find any valid lines
-            # try backward search
-            match, line, res_pos = backward_match(f, mid, st, regprog)
+            # The midpoint can split the last timestamp. Include the whole
+            # record in the backward search, even if it ends at EOF.
+            line_end = locate_next_line(f, mid, ed)
+            match, line, res_pos = backward_match(f, line_end, st, regprog)
 
             if not match:
                 # the whole file does not contain any valid line
